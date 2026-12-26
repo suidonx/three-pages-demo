@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Skyloop — 南の島のリングフライト</title>
+    <meta name="theme-color" content="#37b5ed" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' stroke='%23ffbf19' fill='%230da2ee' stroke-width='5'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body data-state="ready">
+    <canvas id="sky" aria-label="島の上を飛び、金色のリングをくぐろう"></canvas>
+    <header>
+      <div id="best" class="chip">
+        <svg viewBox="0 0 24 24" fill="#ffcd35" aria-hidden="true">
+          <path
+            d="M5 2h14v2h4v3c0 4-2.9 6.4-6.6 6.7A7 7 0 0 1 13 16v3h4v3H7v-3h4v-3a7 7 0 0 1-3.4-2.3C3.9 13.4 1 11 1 7V4h4zm0 4H3c0 3 1.1 4.5 3.3 5.3A15 15 0 0 1 5 6zm14 0a15 15 0 0 1-1.3 5.3C19.9 10.5 21 9 21 6z"
+          />
+        </svg>
+        <span>BEST</span><b id="record">0</b>
+      </div>
+      <div id="rings" class="chip">
+        <i></i><b id="count">0</b><span>/ 12</span>
+      </div>
+      <div id="clock" class="chip">0:32</div>
+      <div class="actions">
+        <button
+          id="sound"
+          class="round"
+          aria-label="効果音"
+          aria-pressed="true"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 9h4l6-5v16l-6-5H3Z" />
+            <g
+              stroke="currentColor"
+              fill="none"
+              stroke-width="2.1"
+              stroke-linecap="round"
+            >
+              <path id="waves" d="M16 8q3 4 0 8m3-11q5 7 0 14" />
+              <path id="cross" d="m16 10 5 5m-5 0 5-5" />
+            </g>
+          </svg>
+        </button>
+        <button id="pause" class="round" aria-label="一時停止">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5 4h5v16H5zm9 0h5v16h-5z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <h1 aria-label="SKYLOOP">
+      <svg viewBox="0 0 476 100" aria-hidden="true">
+        <defs>
+          <g id="wing">
+            <path d="M8 25h66l-6 14H24ZM26 44h40l-6 13H41ZM44 62h15l-4 10Z" />
+          </g>
+          <g
+            id="title"
+            transform="translate(80 13) skewX(-12)"
+            fill-rule="evenodd"
+          >
+            <path
+              fill="#fffcf0"
+              d="M46 0H16Q0 0 0 17v7q0 13 14 14l13 1v9H1v15h29q16 0 16-16v-9q0-13-14-14l-13-1v-8h27Zm5 0h19v24L85 0h21L85 30l19 33H82L70 39v24H51Zm53 0h20l8 21 9-21h20l-20 39v24h-19V39Z"
+            />
+            <path
+              fill="#ffce31"
+              d="M163 0h19v47h19v16h-38ZM224 0q-20 0-20 20v23q0 20 20 20h9q20 0 20-20V20q0-20-20-20Zm5 15q6 0 6 7v19q0 7-6 7h-1q-6 0-6-7V22q0-7 6-7ZM277 0q-20 0-20 20v23q0 20 20 20h9q20 0 20-20V20q0-20-20-20Zm5 15q6 0 6 7v19q0 7-6 7h-1q-6 0-6-7V22q0-7 6-7ZM310 0h29q19 0 19 18v9q0 17-18 17h-11v19h-19Zm19 15v14h6q5 0 5-5v-4q0-5-5-5Z"
+            />
+          </g>
+        </defs>
+        <g
+          fill="#fffbed"
+          stroke="#103659"
+          stroke-width="8"
+          stroke-linejoin="round"
+          paint-order="stroke"
+        >
+          <use href="#wing" transform="translate(-12 0) scale(.95 1)" />
+          <use href="#wing" transform="translate(490 0) scale(-.8 1)" />
+        </g>
+        <g
+          transform="translate(-6 0) scale(.973 1)"
+          stroke="#103659"
+          stroke-linejoin="round"
+        >
+          <use href="#title" y="6" stroke-width="12" />
+          <use href="#title" stroke-width="12" />
+          <use href="#title" stroke="none" />
+        </g>
+      </svg>
+    </h1>
+    <div id="feedback" role="status"></div>
+    <footer>
+      <button class="play" id="start">
+        <span class="triangle"></span>フライト開始
+      </button>
+      <p id="hint">
+        <span class="keyboard"
+          ><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd
+          ><kbd>→</kbd> またはドラッグで操作</span
+        ><span class="touch">画面をドラッグして操縦</span>
+      </p>
+    </footer>
+    <div id="overlay" hidden>
+      <section role="dialog" aria-modal="true" aria-labelledby="message">
+        <h2 id="message">一時停止</h2>
+        <p id="result"></p>
+        <button id="resume" class="play">再開する</button>
+        <button id="home">タイトルに戻る</button>
+      </section>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+    <!--THREE_LICENSE-->
+  </body>
+</html>
